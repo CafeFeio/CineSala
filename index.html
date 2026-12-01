@@ -63,7 +63,46 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 .rail .orb .badge{position:absolute;right:-4px;bottom:-4px;margin:0;border:3px solid var(--bg)}
 .noRoom{color:var(--muted);font-size:13px;padding:6px 8px;margin:0}
 #home.fmode #roomNav,#home.fmode .side #users{display:none}
-#sideFr{display:flex;flex-direction:column;gap:4px;min-height:0}
+#sideFr,#sideGr{display:flex;flex-direction:column;gap:4px;min-height:0}
+#sideGr.hidden{display:none}
+#home.gmode #roomNav,#home.gmode .side #users,#home.gmode .noRoom{display:none}
+.railSep{width:32px;height:2px;background:var(--line);border-radius:2px;margin:2px 0}
+#groupOrbs{display:flex;flex-direction:column;gap:8px;align-items:center}
+.rail .orb.grp{font-size:18px;font-weight:800;color:#fff}
+.rail .orb.grp .vdot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:3px solid var(--bg)}
+.rail .addOrb{color:var(--ok);font-size:26px;font-weight:300}
+.rail .addOrb:hover{background:var(--ok);color:#fff}
+.grHead{display:flex;align-items:center;gap:6px;padding:4px 4px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.grHead b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.grMenu{display:flex;flex-direction:column;gap:2px;background:var(--bg);border-radius:8px;padding:6px}
+.grMenu.hidden{display:none}
+.grMenu button{background:transparent;text-align:left;padding:7px 8px;font-size:13px}
+.grMenu button:hover{background:var(--panel2)}
+.redTxt{color:#ff8a8d}
+.chan{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;color:var(--muted);padding:8px}
+.chan:hover{background:var(--panel2);color:var(--text)}
+.chan.on{background:var(--panel2);color:var(--text);font-weight:700}
+.gvlist,.gmlist{list-style:none;margin:0;padding:0}
+.gvlist{margin-left:14px;padding-left:8px;border-left:2px solid var(--line)}
+.gvlist li,.gmlist li{display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:14px}
+.gvlist li span:nth-child(2),.gmlist li span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gvlist .av,.gmlist .av{width:24px;height:24px;font-size:11px}
+.gvlist .av.talk{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #23a55a}
+.gmlist li{color:var(--muted)}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
+.modal.hidden{display:none}
+.mbox{background:var(--panel);border-radius:14px;padding:20px;width:380px;max-width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px #000c}
+.mbox h3{margin:0}
+.mbox small{color:var(--muted)}
+.mlist{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.mlist label{display:flex;align-items:center;gap:10px;padding:6px;border-radius:8px;cursor:pointer}
+.mlist label:hover{background:var(--panel2)}
+.mlist input{width:auto;margin:0}
+.mlist label{text-transform:none;font-size:14px;font-weight:600;color:var(--text);letter-spacing:0}
+.mlist .avw{position:relative;flex:none}
+.mlist .avw .dot{position:absolute;right:-2px;bottom:-2px;border:3px solid var(--panel);width:13px;height:13px}
+.mlist .empty{font-size:13px}
+.mBtns{display:flex;justify-content:flex-end;gap:8px}
 #sideFr.hidden{display:none}
 .side #users{list-style:none;margin:0 0 0 14px;padding:0 0 0 8px;border-left:2px solid var(--line);overflow:auto;max-height:none}
 .side #users li{padding:5px 6px;font-size:14px}
@@ -230,7 +269,8 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
   #home{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
   .rail{flex-direction:row;padding:8px 10px}
   .rail .orb{width:40px;height:40px;font-size:18px}
-  .side #users,.noRoom{display:none}
+  .side #users,.noRoom,.railSep{display:none}
+  #groupOrbs{flex-direction:row}
   .side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}
   .logo.sm{padding:0 8px 0 4px;font-size:18px}
   .nav{width:auto}
@@ -385,12 +425,27 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
   <nav class="rail">
     <button class="nav orb on" data-view="homeView" type="button" title="Início">🏠</button>
     <button class="nav orb" data-view="friendsView" type="button" title="Amigos">👥<b class="badge hidden" id="reqBadge">0</b></button>
+    <i class="railSep"></i>
+    <div id="groupOrbs"></div>
+    <button class="orb addOrb" id="newGroupBtn" type="button" title="Criar um grupo">+</button>
   </nav>
   <nav class="side">
     <div class="logo sm">Cine<span>Sala</span></div>
     <button class="nav hidden" id="roomNav" data-view="roomView" type="button">📡 <span>Sala atual</span><i class="dot live" id="roomNavDot"></i></button>
     <ul id="users"></ul>
     <p class="noRoom" id="noRoom">Você não está em nenhuma sala.</p>
+    <div id="sideGr" class="hidden">
+      <div class="grHead"><b id="grName">—</b><button id="grMenuBtn" class="ibtn" type="button" title="Opções do grupo">⚙️</button></div>
+      <div id="grMenu" class="grMenu hidden">
+        <button id="grAdd" type="button">➕ Adicionar amigos</button>
+        <button id="grLeave" type="button" class="redTxt">🚪 Sair do grupo</button>
+      </div>
+      <div class="sideHead">Canal de voz</div>
+      <button id="grChan" class="chan" type="button">🔊 <span>Sala de voz</span></button>
+      <ul id="grVoice" class="gvlist"></ul>
+      <div class="sideHead">Membros</div>
+      <ul id="grMembers" class="gmlist"></ul>
+    </div>
     <div id="sideFr" class="hidden">
       <div class="sideHead">Mensagens diretas</div>
       <ul id="sideFriends" class="flist"></ul>
@@ -476,6 +531,25 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
       <div id="reqOutBox" class="hidden"><h2 class="sec">Pedidos enviados</h2><ul id="reqOut" class="flist big"></ul></div>
       <h2 class="sec">Todos os amigos</h2>
       <ul id="allFriends" class="flist big"></ul>
+    </div>
+
+    <div id="groupView" class="view hidden">
+      <h1 class="hello" id="gvTitle">—</h1>
+      <p class="sub" id="gvSub"></p>
+      <div class="cards">
+        <div class="card2">
+          <div class="big">🔊</div>
+          <h3>Sala de voz</h3>
+          <p id="gvVoiceTxt">Ninguém na sala agora.</p>
+          <button id="gvJoin" class="primary full" type="button">Entrar na sala de voz</button>
+        </div>
+        <div class="card2">
+          <div class="big">➕</div>
+          <h3>Chamar mais gente</h3>
+          <p>Qualquer membro pode adicionar os próprios amigos ao grupo.</p>
+          <button id="gvAdd" class="full" type="button">Adicionar amigos</button>
+        </div>
+      </div>
     </div>
 
     <div id="friendView" class="view hidden">
@@ -596,6 +670,18 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
 </section>
 
 <div id="toast" class="hidden"></div>
+
+<!-- Criar grupo / adicionar amigos ao grupo -->
+<div id="modal" class="modal hidden">
+  <form class="mbox" id="mForm" autocomplete="off">
+    <h3 id="mTitle">Criar grupo</h3>
+    <input id="mName" maxlength="24" placeholder="Nome do grupo">
+    <small id="mPick">Chame seus amigos</small>
+    <ul id="mFriends" class="mlist"></ul>
+    <div class="err" id="mErr"></div>
+    <div class="mBtns"><button type="button" id="mCancel">Cancelar</button><button class="primary" id="mOk">Criar</button></div>
+  </form>
+</div>
 
 <script>
 (() => {
@@ -801,7 +887,7 @@ function showLobby(u) {
   if (admin) startAdminFeed(); else stopAdminFeed();
   startSocial();
 }
-const VIEWS = ["homeView", "friendsView", "friendView", "roomView", "adminView"];
+const VIEWS = ["homeView", "friendsView", "friendView", "roomView", "adminView", "groupView"];
 function showView(id) {
   if (id === "roomView" && !S.role) id = "homeView";
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== id);
@@ -809,11 +895,18 @@ function showView(id) {
   document.querySelectorAll(".nav[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
   /* Bolinha de amigos: a coluna mostra a lista de amigos. Bolinha de início: a sala atual. */
   const fmode = id === "friendsView" || id === "friendView";
+  /* Grupo: a coluna mostra o grupo. A sala do grupo continua "dentro" do grupo. */
+  const gmode = id === "groupView" || (id === "roomView" && !!G.cur && S.group?.id === G.cur && $("home").classList.contains("gmode"));
+  if (!gmode) G.cur = null;
   $("home").classList.toggle("fmode", fmode);
-  document.querySelector('.orb[data-view="homeView"]').classList.toggle("on", !fmode);
+  $("home").classList.toggle("gmode", gmode);
+  document.querySelector('.orb[data-view="homeView"]').classList.toggle("on", !fmode && !gmode);
   document.querySelector('.orb[data-view="friendsView"]').classList.toggle("on", fmode);
   $("sideFr").classList.toggle("hidden", !fmode);
-  $("noRoom").classList.toggle("hidden", !!S.role || fmode);
+  $("sideGr").classList.toggle("hidden", !gmode);
+  $("noRoom").classList.toggle("hidden", !!S.role || fmode || gmode);
+  renderGroupOrbs();
+  if (gmode) renderGroup();
   if (id !== "friendView") { F.selected = null; closeDm(); renderSideFriends(); }
 }
 document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => { $("gearMenu").classList.add("hidden"); $("meGear").classList.remove("open"); showView(b.dataset.view); });
@@ -992,8 +1085,14 @@ async function startSocial() {
   db.collection("invites").where("to", "==", S.uid).onSnapshot(snap => {
     snap.docChanges().forEach(ch => ch.type === "removed" ? dropInviteCard(ch.doc.id) : showInvite(ch.doc));
   }, e => console.warn("convites", e));
+  db.collection("groups").where("members", "array-contains", S.uid).onSnapshot(snap => {
+    G.groups = new Map(snap.docs.map(d => [d.id, d.data()]));
+    if (G.cur && !G.groups.has(G.cur)) showView("homeView");
+    renderGroupOrbs(); renderGroup();
+  }, e => console.warn("grupos", e));
   setPresence(); watchClock();
-  F.hb = setInterval(setPresence, 60_000);
+  F.hb = setInterval(() => { setPresence(); groupVoicePing(); }, 60_000);
+  setInterval(() => { renderGroupOrbs(); renderGroup(); }, 30_000);
   setInterval(() => { renderFriends(); }, 30_000);   // atualiza "online/offline" com o tempo
 }
 
@@ -1134,6 +1233,175 @@ function renderFriends() {
   for (const f of list) all.append(friendLi(f));
   if (F.selected) renderFriendView();
 }
+
+/* =====================================================
+   GRUPOS — cada grupo tem uma sala de voz fixa.
+   Quem entra primeiro abre a sala; se essa pessoa sair, outro membro assume sozinho.
+   ===================================================== */
+const G = { groups: new Map(), cur: null };
+const VOICE_FRESH = 150_000;
+function groupVoiceList(gid) {
+  const g = G.groups.get(gid); if (!g) return [];
+  if (S.group?.id === gid && S.role && S.users.length) return S.users.map(u => ({ id: u.id, name: u.name, muted: u.muted, voice: u.voice }));
+  return Object.entries(g.voice || {}).filter(([, v]) => v?.at?.toMillis && serverNow() - v.at.toMillis() < VOICE_FRESH)
+    .map(([uid, v]) => ({ id: uid, name: cleanName(v.name) }));
+}
+function renderGroupOrbs() {
+  const box = $("groupOrbs"); if (!box) return; box.textContent = "";
+  const list = [...G.groups.entries()].sort((a, b) => (a[1].at?.toMillis?.() || 0) - (b[1].at?.toMillis?.() || 0));
+  for (const [id, g] of list) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "orb grp" + (G.cur === id ? " on" : "");
+    b.title = g.name; b.textContent = [...cleanName(g.name)][0].toUpperCase();
+    b.style.background = G.cur === id ? "" : colorFor(g.name);
+    if (groupVoiceList(id).length) { const d = document.createElement("i"); d.className = "vdot"; d.title = "Tem gente na sala de voz"; b.append(d); }
+    b.onclick = () => openGroup(id);
+    box.append(b);
+  }
+}
+function openGroup(id) { G.cur = id; showView("groupView"); }
+function renderGroup() {
+  const id = G.cur, g = id && G.groups.get(id); if (!g) return;
+  const inThis = S.group?.id === id && !!S.role;
+  $("grName").textContent = g.name; $("gvTitle").textContent = g.name;
+  $("gvSub").textContent = `${g.members.length} ${g.members.length === 1 ? "membro" : "membros"}`;
+  $("grChan").classList.toggle("on", inThis && !$("roomView").classList.contains("hidden"));
+  const vl = groupVoiceList(id);
+  const ul = $("grVoice"); ul.textContent = "";
+  for (const u of vl) {
+    const li = document.createElement("li"); li.dataset.pid = u.id;
+    const av = document.createElement("span"); av.className = "av"; av.style.background = colorFor(u.name); av.textContent = u.name[0].toUpperCase();
+    const nm = document.createElement("span"); nm.textContent = u.name;
+    li.append(av, nm);
+    if (u.muted) { const m = document.createElement("span"); m.textContent = "🔇"; m.title = "Mutado"; li.append(m); }
+    ul.append(li);
+  }
+  const ml = $("grMembers"); ml.textContent = "";
+  for (const uid of g.members) {
+    const name = cleanName(g.names?.[uid]);
+    const li = document.createElement("li");
+    const av = document.createElement("span"); av.className = "av"; av.style.background = colorFor(name); av.textContent = name[0].toUpperCase();
+    const nm = document.createElement("span"); nm.textContent = name + (uid === S.uid ? " (você)" : "");
+    li.append(av, nm);
+    if (uid === g.owner) { const c = document.createElement("span"); c.textContent = "👑"; c.title = "Criou o grupo"; li.append(c); }
+    ml.append(li);
+  }
+  $("gvVoiceTxt").textContent = vl.length ? `Na sala agora: ${vl.map(u => u.name).join(", ")}.` : "Ninguém na sala agora. Entre e chame a galera!";
+  $("gvJoin").textContent = inThis ? "Abrir a sala" : "Entrar na sala de voz";
+  $("grLeave").textContent = g.owner === S.uid ? "🗑️ Excluir o grupo" : "🚪 Sair do grupo";
+}
+function joinGroupVoice(id) {
+  const g = G.groups.get(id); if (!g) return;
+  if (S.role) {
+    if (S.group?.id === id) return showView("roomView");
+    return toast("Saia da sala atual antes de entrar na sala do grupo.");
+  }
+  if (!checkLib()) return;
+  audioCtx();   // o clique libera o som da voz
+  S.group = { id, code: g.code }; S.groupTries = 0;
+  startViewer(S.name, g.code);
+}
+/* Ninguém respondeu (ou duas pessoas abriram ao mesmo tempo): tenta de novo, alternando quem abre */
+function groupRetry(as) {
+  if (!S.group || S.leaving) return;
+  if (++S.groupTries > 6) { toast("Não consegui abrir a sala do grupo. Tente de novo.", 6000); S.group = null; renderGroup(); return; }
+  const g = S.group;
+  setTimeout(() => {
+    if (S.group !== g || S.role) return;
+    if (as === "host") startHost(S.name, 0, null, g.code); else startViewer(S.name, g.code);
+  }, 150 + Math.random() * 700);
+}
+/* Quem estava com a sala saiu: todo mundo reconecta e um assume */
+function migrateGroup() {
+  const g = S.group; if (!g) return;
+  closeIn(); if (S.stream) stopLocal();
+  for (const id of [...V.calls.keys()]) dropVoice(id);
+  if (S.peer) unwatchTalk(S.peer.id);
+  S.presenter = null; S.users = []; S.viewers.clear(); S.hostConn = null;
+  const old = S.peer; S.peer = null; S.role = null;
+  try { old?.destroy(); } catch {}
+  S.migrating = true; S.groupTries = 0;
+  renderUsers([]); waitingScreen(); updateShareBtn();
+  sysMsg("Quem segurava a sala saiu. Reconectando…");
+  setTimeout(() => { if (S.group === g && !S.role && !S.leaving) startViewer(S.name, g.code); }, 200 + Math.random() * 1200);
+}
+function groupVoicePing() {
+  if (!db || !S.group || !S.role || S.leaving) return;
+  db.collection("groups").doc(S.group.id).update({ [`voice.${S.uid}`]: { name: S.name, at: ts() } }).catch(e => console.warn("voz do grupo", e));
+}
+function groupVoiceOff() {
+  if (!db || !S.group) return Promise.resolve();
+  return db.collection("groups").doc(S.group.id).update({ [`voice.${S.uid}`]: firebase.firestore.FieldValue.delete() }).catch(() => {});
+}
+$("gvJoin").onclick = () => G.cur && joinGroupVoice(G.cur);
+$("grChan").onclick = () => G.cur && joinGroupVoice(G.cur);
+$("grMenuBtn").onclick = e => { e.stopPropagation(); $("grMenu").classList.toggle("hidden"); };
+document.addEventListener("click", e => { if (!e.target.closest("#grMenu, #grMenuBtn")) $("grMenu").classList.add("hidden"); });
+
+/* Janela de criar grupo / adicionar amigos */
+let modalMode = null;
+function openModal(mode) {
+  modalMode = mode;
+  const g = mode === "add" ? G.groups.get(G.cur) : null;
+  if (mode === "add" && !g) return;
+  $("mTitle").textContent = g ? `Adicionar amigos em ${g.name}` : "Criar grupo";
+  $("mName").classList.toggle("hidden", !!g); $("mName").value = "";
+  $("mOk").textContent = g ? "Adicionar" : "Criar";
+  $("mPick").textContent = g ? "Escolha quem entra no grupo" : "Chame seus amigos (dá para adicionar mais depois)";
+  $("mErr").textContent = "";
+  const ul = $("mFriends"); ul.textContent = "";
+  const list = acceptedFriends().filter(f => !g || !g.members.includes(f.uid));
+  if (!list.length) ul.append(emptyLi(g ? "Todos os seus amigos já estão no grupo." : "Você ainda não tem amigos adicionados."));
+  for (const f of list) {
+    const li = document.createElement("li"); const lb = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = f.uid;
+    const nm = document.createElement("span"); nm.textContent = f.name;
+    lb.append(cb, avatarEl(f.name, f.state), nm); li.append(lb); ul.append(li);
+  }
+  $("modal").classList.remove("hidden");
+  setTimeout(() => (g ? $("mOk") : $("mName")).focus(), 30);
+}
+function closeModal() { $("modal").classList.add("hidden"); modalMode = null; }
+$("mCancel").onclick = closeModal;
+$("modal").onclick = e => { if (e.target === $("modal")) closeModal(); };
+$("newGroupBtn").onclick = () => openModal("new");
+$("gvAdd").onclick = () => openModal("add");
+$("grAdd").onclick = () => { $("grMenu").classList.add("hidden"); openModal("add"); };
+$("mForm").onsubmit = async e => {
+  e.preventDefault();
+  const picked = [...$("mFriends").querySelectorAll("input:checked")].map(c => c.value);
+  const names = {}; for (const uid of picked) names[uid] = friendInfo(uid).name;
+  $("mOk").disabled = true;
+  try {
+    if (modalMode === "new") {
+      const name = cleanName($("mName").value); if (!$("mName").value.trim()) { $("mErr").textContent = "Dê um nome ao grupo."; return; }
+      const ref = await db.collection("groups").add({
+        name, owner: S.uid, members: [S.uid, ...picked], names: { [S.uid]: S.name, ...names }, code: newCode(), voice: {}, at: ts(),
+      });
+      closeModal(); openGroup(ref.id); toast(`Grupo “${name}” criado!`);
+    } else {
+      const g = G.groups.get(G.cur); if (!g || !picked.length) return closeModal();
+      await db.collection("groups").doc(G.cur).update({ members: [...g.members, ...picked], names: { ...(g.names || {}), ...names } });
+      closeModal(); toast(picked.length === 1 ? "Amigo adicionado ao grupo." : `${picked.length} amigos adicionados ao grupo.`);
+    }
+  } catch (err) { $("mErr").textContent = "Não deu certo: " + permMsg(err); }
+  finally { $("mOk").disabled = false; }
+};
+$("grLeave").onclick = async () => {
+  $("grMenu").classList.add("hidden");
+  const id = G.cur, g = G.groups.get(id); if (!g) return;
+  const owner = g.owner === S.uid;
+  if (!confirm(owner ? `Excluir o grupo “${g.name}” para todo mundo?` : `Sair do grupo “${g.name}”?`)) return;
+  if (S.group?.id === id && S.role) return toast("Saia da sala de voz do grupo antes.");
+  try {
+    if (owner) await db.collection("groups").doc(id).delete();
+    else {
+      const names = { ...(g.names || {}) }; delete names[S.uid];
+      const voice = { ...(g.voice || {}) }; delete voice[S.uid];
+      await db.collection("groups").doc(id).update({ members: g.members.filter(u => u !== S.uid), names, voice });
+    }
+    showView("homeView");
+  } catch (err) { toast("Não deu certo: " + permMsg(err), 6000); }
+};
 
 /* ---- Adicionar amigo pelo código ---- */
 $("copyCodeBtn").onclick = async () => {
@@ -1399,13 +1667,16 @@ $("codeIn").addEventListener("keydown", e => { if (e.key === "Enter") $("joinBtn
 function enterRoom() {
   $("roomNav").classList.remove("hidden");
   $("roomNavDot").className = "dot " + (S.role === "host" ? "" : "on");
-  showView("roomView");
+  if (S.migrating) S.migrating = false;
+  else showView("roomView");
   setPresence();
   $("roomCode").textContent = S.code;
-  history.replaceState(null, "", "#" + S.code);
+  if (!S.group) history.replaceState(null, "", "#" + S.code);
   $("shareCtrls").classList.remove("hidden");
   S.noWatch = false;
   updateShareBtn();
+  if (S.group) { S.groupTries = 0; groupVoicePing(); renderGroup(); renderGroupOrbs(); }
+  if (V.on && S.peer) watchTalk(S.peer.id, V.mic);
   joinVoice();   // quem entra na sala já entra na voz com o microfone ligado
   if (S.role === "host") {
     $("phTitle").textContent = "Você é o anfitrião";
@@ -1419,7 +1690,8 @@ $("inviteBtn").onclick = e => { e.stopPropagation(); if ($("invitePop").classLis
 const invSent = new Set();
 function renderInvList() {
   const ul = $("invList"); ul.textContent = "";
-  const list = acceptedFriends().filter(f => f.room !== S.code);
+  const gm = S.group && G.groups.get(S.group.id)?.members;
+  const list = acceptedFriends().filter(f => f.room !== S.code && (!gm || gm.includes(f.uid)));
   if (!list.length) return ul.append(emptyLi("Nenhum amigo para convidar."));
   for (const f of list) {
     const li = document.createElement("li");
@@ -1466,8 +1738,8 @@ function renderUsers(list) {
       li.onclick = e => { if (e.target.closest("button")) return; V.volOpen = V.volOpen === u.id ? null : u.id; renderUsers(list); };
     }
     if (u.admin) { const t = document.createElement("span"); t.className = "tag admin"; t.textContent = "ADMIN"; t.dataset.ico = "🛡️"; t.title = "Admin"; li.append(t); }
-    if (u.host) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "ANFITRIÃO"; t.dataset.ico = "👑"; t.title = "Anfitrião"; if (u.admin) t.style.marginLeft = "4px"; li.append(t); }
-    else if (S.role === "host" && !u.admin) {
+    if (u.host && !S.group) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "ANFITRIÃO"; t.dataset.ico = "👑"; t.title = "Anfitrião"; if (u.admin) t.style.marginLeft = "4px"; li.append(t); }
+    else if (S.role === "host" && !u.admin && !S.group) {
       const k = document.createElement("button"); k.className = "kick"; k.textContent = "Expulsar";
       k.onclick = () => { if (confirm(`Expulsar ${u.name} da sala?`)) hostKick(u.id); };
       li.append(k);
@@ -1484,6 +1756,7 @@ function renderUsers(list) {
   }
   const n = list.filter(u => !u.host).length;
   $("countPill").textContent = `${n} assistindo`;
+  if (S.group) renderGroup();
 }
 function addChat(m) {
   const box = $("chat");
@@ -1516,7 +1789,7 @@ function updateSide() {
     $("ccIco").textContent = live ? "🔴" : V.on ? "📶" : "📺";
     $("ccTitle").textContent = live ? "Transmitindo" : V.on ? "Voz conectada" : "Na sala";
     $("ccTitle").classList.toggle("live", live);
-    $("ccSub").textContent = (S.role === "host" ? "Sua sala" : `Sala de ${S.hostName || "…"}`);
+    $("ccSub").textContent = S.group ? `🔊 ${G.groups.get(S.group.id)?.name || "Grupo"}` : (S.role === "host" ? "Sua sala" : `Sala de ${S.hostName || "…"}`);
     const b = $("shareBtn"), c = $("ccShare");
     c.disabled = b.disabled; c.title = b.title || b.textContent.replace(/^\S+\s/, "");
     c.classList.toggle("on", b.classList.contains("danger"));
@@ -1591,17 +1864,21 @@ $("reacts").onclick = e => {
 /* =====================================================
    HOST
    ===================================================== */
-function startHost(name, attempt = 0, onOpen = null) {
-  S.role = "host"; S.name = name; S.code = newCode();
+function startHost(name, attempt = 0, onOpen = null, fixedCode = "") {
+  S.role = "host"; S.name = name; S.code = fixedCode || newCode();
   $("createBtn").disabled = true; lobbyError("Criando sala…");
   const peer = new Peer(PREFIX + S.code, PEER_OPTS);
   S.peer = peer;
   peer.on("open", () => {
     lobbyError(""); enterRoom(); hostSyncUsers();
-    sysMsg("Sala criada. Chame amigos pela lista de amigos ou copie o link.");
+    if (!S.group) sysMsg("Sala criada. Chame amigos pela lista de amigos ou copie o link.");
     onOpen?.();
   });
   peer.on("error", err => {
+    if (err.type === "unavailable-id" && fixedCode) {   // alguém do grupo abriu a sala ao mesmo tempo: entro na dele
+      if (S.peer !== peer) return;
+      peer.destroy(); S.peer = null; S.role = null; return groupRetry("viewer");
+    }
     if (err.type === "unavailable-id" && attempt < 3) { peer.destroy(); return startHost(name, attempt + 1, onOpen); }
     if (err.type === "peer-unavailable") return; // um espectador saiu no meio da chamada
     console.warn(err);
@@ -1642,6 +1919,7 @@ function hostOnData(conn, d) {
       if (!acc) return reject("denied");                       // sem conta válida
       if (S.banned.has(acc.uid) && !isAdmin(acc.uid)) return reject("kicked");   // expulso desta sala
       if (await isGloballyBanned(acc.uid)) return reject("banned");               // banido pelo admin
+      if (S.group && !(G.groups.get(S.group.id)?.members || []).includes(acc.uid)) return reject("notmember");   // sala de grupo: só membros
       if (!conn.open) return;
       if (acc.uid === S.uid) return reject("denied");
       admit(conn, acc);
@@ -1938,8 +2216,14 @@ function startViewer(name, code) {
   const peer = new Peer(PEER_OPTS);
   S.peer = peer;
   let entered = false;
-  function failJoin(msg) {
+  function failJoin(msg, retry) {
     if (entered) { toast(msg, 5000); return; }
+    if (S.group && S.peer === peer) {   // sala de grupo
+      try { peer.destroy(); } catch {}
+      S.role = null; S.code = ""; S.hostConn = null; S.peer = null;
+      if (retry) return groupRetry(retry);
+      toast(msg, 6000); S.group = null; renderGroup(); return;
+    }
     S.role = null; S.code = ""; S.hostConn = null;
     $("joinBtn").disabled = false; lobbyError(msg);
     setTimeout(() => { try { peer.destroy(); } catch {} }, 200);
@@ -1957,7 +2241,7 @@ function startViewer(name, code) {
       $("phText").textContent = "Isso costuma levar poucos segundos.";
       sysMsg("Conexão com o anfitrião caiu. Reconectando…");
     }
-    if (++rejoin > 10) { hostGone(); return; }
+    if (++rejoin > (S.group ? 2 : 10)) { hostGone(); return; }
     clearTimeout(rejoinTimer);
     rejoinTimer = setTimeout(() => {
       if (S.leaving || ended) return;
@@ -1976,6 +2260,7 @@ function startViewer(name, code) {
   /* Não fica "Conectando…" para sempre: depois de 25 s explica o que houve */
   setTimeout(() => {
     if (entered || S.peer !== peer || S.role !== "viewer") return;
+    if (S.group) return failJoin("Não consegui abrir a sala do grupo.", "host");
     failJoin(peer.open
       ? "Não consegui conectar com o anfitrião. A rede de um de vocês está bloqueando a conexão direta (comum em 4G, internet de condomínio ou de empresa). Tente de novo ou use outra rede."
       : "Não consegui falar com o servidor do CineSala. Verifique sua internet e tente de novo.");
@@ -1983,9 +2268,9 @@ function startViewer(name, code) {
   peer.on("error", err => {
     console.warn(err);
     if (err.type === "peer-unavailable") {
-      if (!entered) { failJoin("Sala não encontrada. Confira o código ou se o anfitrião ainda está online."); return; }
+      if (!entered) { failJoin("Sala não encontrada. Confira o código ou se o anfitrião ainda está online.", "host"); return; }
       // depois de entrar, isso pode ser só uma ligação de vídeo/voz para alguém que saiu
-      if (rejoin && String(err.message || "").includes(PREFIX + code)) lostHost();
+      if (rejoin && String(err.message || "").includes(PREFIX + code)) { if (S.group) hostGone(); else lostHost(); }   // no grupo: quem segurava a sala sumiu, outro assume
       return;
     }
     if (!entered) { failJoin("Falha na conexão: " + err.type); }
@@ -2017,7 +2302,7 @@ function startViewer(name, code) {
           S.presenter = cleanPresenter(d.presenter); onPresenter(null);
           break;
         case "ping": conn.send({ t: "pong" }); break;
-        case "end": ended = true; break;
+        case "end": ended = true; if (rejoin) hostGone(); break;
         case "rejoined": resetPeerMedia(String(d.id)); break;
         case "kicked":
           S.leaving = true;
@@ -2035,6 +2320,7 @@ function startViewer(name, code) {
           failJoin("O anfitrião não conseguiu confirmar sua conta. Saia da conta, entre de novo e tente outra vez.");
           break;
         case "full": failJoin("A sala está cheia."); break;
+        case "notmember": failJoin("Essa sala é de um grupo do qual você não faz parte."); break;
         case "users":
           if (!Array.isArray(d.list)) break;
           S.users = d.list.map(u => ({ id: String(u.id), name: cleanName(u.name), host: !!u.host, admin: !!u.admin, voice: !!u.voice, muted: !!u.muted, nw: !!u.nw }));
@@ -2087,6 +2373,7 @@ function waitingScreen() {
   $("stats").classList.add("hidden");
 }
 function hostGone() {
+  if (S.group && !S.leaving) return migrateGroup();
   stopLocal(); closeIn(); S.presenter = null; updateShareBtn(); leaveVoice(true);
   waitingScreen(); setLive(false);
   $("phTitle").textContent = "O anfitrião saiu";
@@ -2278,7 +2565,7 @@ setInterval(() => {
     if (Math.sqrt(sum / t.buf.length) > 0.02) now.add(id);
   }
   V.talking = now;
-  for (const li of $("users").querySelectorAll("li[data-pid]")) li.querySelector(".av")?.classList.toggle("talk", now.has(li.dataset.pid));
+  for (const li of document.querySelectorAll("#users li[data-pid], #grVoice li[data-pid]")) li.querySelector(".av")?.classList.toggle("talk", now.has(li.dataset.pid));
 }, 150);
 
 /* ---------- Uma aba só ----------
@@ -2314,6 +2601,7 @@ function pauseTab() {
 /* ---------- Saída ---------- */
 async function leave() {
   S.leaving = true;
+  if (S.group) { const off = groupVoiceOff(); await Promise.race([off, new Promise(r => setTimeout(r, 1200))]); }
   if (S.role === "host") { stopShare(); broadcast({ t: "sys", text: "O anfitrião encerrou a sala." }); broadcast({ t: "end" }); }
   else stopLocal();
   leaveVoice(true);
