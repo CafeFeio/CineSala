@@ -89,6 +89,13 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 .gvlist .av,.gmlist .av{width:24px;height:24px;font-size:11px}
 .gvlist .av.talk{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #23a55a}
 .gmlist li{color:var(--muted)}
+#groupView{display:grid;grid-template-columns:1fr 240px;height:100%;max-width:none;margin:0;min-height:0}
+.gvMain{overflow:auto;padding:32px 28px;min-width:0}
+.gvMain > *{max-width:860px;margin-left:auto;margin-right:auto}
+.gvSide{background:var(--panel);padding:20px 10px;overflow:auto;border-left:0;display:block}
+.gvSide h4{margin:0 0 8px 6px;font-size:12px;text-transform:uppercase;color:var(--muted)}
+.gvSide .gmlist li{padding:6px;border-radius:6px}
+.gvSide .gmlist li:hover{background:var(--panel2);color:var(--text)}
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
 .modal.hidden{display:none}
 .mbox{background:var(--panel);border-radius:14px;padding:20px;width:380px;max-width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px #000c}
@@ -271,6 +278,8 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
   .rail .orb{width:40px;height:40px;font-size:18px}
   .side #users,.noRoom,.railSep{display:none}
   #groupOrbs{flex-direction:row}
+  #groupView{grid-template-columns:1fr}
+  .gvSide{display:none}
   .side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}
   .logo.sm{padding:0 8px 0 4px;font-size:18px}
   .nav{width:auto}
@@ -443,8 +452,6 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
       <div class="sideHead">Canal de voz</div>
       <button id="grChan" class="chan" type="button">🔊 <span>Sala de voz</span></button>
       <ul id="grVoice" class="gvlist"></ul>
-      <div class="sideHead">Membros</div>
-      <ul id="grMembers" class="gmlist"></ul>
     </div>
     <div id="sideFr" class="hidden">
       <div class="sideHead">Mensagens diretas</div>
@@ -534,6 +541,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
     </div>
 
     <div id="groupView" class="view hidden">
+     <div class="gvMain">
       <h1 class="hello" id="gvTitle">—</h1>
       <p class="sub" id="gvSub"></p>
       <div class="cards">
@@ -550,6 +558,11 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
           <button id="gvAdd" class="full" type="button">Adicionar amigos</button>
         </div>
       </div>
+     </div>
+     <aside class="gvSide">
+      <h4 id="gmHead">Membros</h4>
+      <ul id="grMembers" class="gmlist"></ul>
+     </aside>
     </div>
 
     <div id="friendView" class="view hidden">
@@ -891,7 +904,7 @@ const VIEWS = ["homeView", "friendsView", "friendView", "roomView", "adminView",
 function showView(id) {
   if (id === "roomView" && !S.role) id = "homeView";
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== id);
-  document.querySelector(".main").classList.toggle("flush", id === "roomView" || id === "friendView");
+  document.querySelector(".main").classList.toggle("flush", id === "roomView" || id === "friendView" || id === "groupView");
   document.querySelectorAll(".nav[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
   /* Bolinha de amigos: a coluna mostra a lista de amigos. Bolinha de início: a sala atual. */
   const fmode = id === "friendsView" || id === "friendView";
@@ -1264,6 +1277,7 @@ function renderGroup() {
   const inThis = S.group?.id === id && !!S.role;
   $("grName").textContent = g.name; $("gvTitle").textContent = g.name;
   $("gvSub").textContent = `${g.members.length} ${g.members.length === 1 ? "membro" : "membros"}`;
+  $("gmHead").textContent = `Membros — ${g.members.length}`;
   $("grChan").classList.toggle("on", inThis && !$("roomView").classList.contains("hidden"));
   const vl = groupVoiceList(id);
   const ul = $("grVoice"); ul.textContent = "";
