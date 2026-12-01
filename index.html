@@ -55,7 +55,22 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 .me button{padding:6px 10px;font-size:13px}
 .tag.admin{background:var(--warn);color:#1e1f22}
 /* App (depois do login) */
-#home{height:100%;display:grid;grid-template-columns:260px 1fr}
+#home{height:100%;display:grid;grid-template-columns:72px 260px 1fr}
+.rail{background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0}
+.rail .orb{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--panel2);color:var(--text);position:relative;transition:border-radius .15s,background .15s}
+.rail .orb:hover{border-radius:16px;background:var(--accent)}
+.rail .orb.on{border-radius:16px;background:var(--accent)}
+.rail .orb .badge{position:absolute;right:-4px;bottom:-4px;margin:0;border:3px solid var(--bg)}
+.noRoom{color:var(--muted);font-size:13px;padding:6px 8px;margin:0}
+.side #users{list-style:none;margin:0 0 0 14px;padding:0 0 0 8px;border-left:2px solid var(--line);overflow:auto;max-height:none}
+.side #users li{padding:5px 6px;font-size:14px}
+.side #users li > span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side #users .av{width:24px;height:24px;font-size:11px}
+.side #users .tag{font-size:0;background:none;padding:0}
+.side #users .tag:before{content:attr(data-ico);font-size:13px}
+.side #users .kick{visibility:hidden;padding:2px 6px;font-size:11px}
+.side #users li:hover .kick{visibility:visible}
+.side #users li.uvol{padding:0 6px 8px 30px}
 .side{background:var(--panel);display:flex;flex-direction:column;gap:4px;padding:16px 10px;min-height:0}
 .logo.sm{font-size:22px;padding:0 8px 14px}
 .nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:var(--muted)}
@@ -91,7 +106,7 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 #ccShare:disabled{opacity:.6;cursor:not-allowed}
 .gearmenu{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;margin-top:8px;display:flex;flex-direction:column;gap:2px}
 .gearmenu .nav{padding:9px 10px}
-#shareBtn{display:none!important}   /* transmitir/parar fica só no card da lateral */
+#shareBtn,#ccHang,.reactWrap{display:none!important}   /* transmitir/parar fica só no card da lateral */
 .gmLabel{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);padding:6px 6px 2px}
 #micSel{margin:0 0 6px;padding:7px 8px;font-size:13px;width:100%}
 .main{overflow:auto;padding:32px 28px;min-width:0}
@@ -153,7 +168,7 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 .dmHead .hst.live{color:#ff8a8d;font-weight:700}
 .dmHead .ibtn{width:34px;height:34px;font-size:18px;color:var(--muted)}
 .dmHead .ibtn:hover{color:var(--text)}
-#fvProfBtn{display:none}
+#fvProfBtn,#fvStreamTop,#fvWatchTop{display:none}
 .dm{flex:1;min-height:0;display:flex;flex-direction:column}
 #dmList{flex:1;overflow:auto;padding:16px 20px 8px;display:flex;flex-direction:column;gap:2px}
 .dmMsg:hover{background:#0000000f}
@@ -177,11 +192,17 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 .fbox button{width:100%;margin-top:10px;padding:9px 12px}
 .fbox button+button{margin-top:6px}
 #fvHint{margin:8px 0 0!important;font-size:12px}
+#fvHint:empty{display:none}
+.fmeta{display:flex;gap:16px}
+.fmeta>div{flex:1;min-width:0}
+.fmeta .code{padding:0;background:none}
+#fvRemove{align-self:center;color:var(--muted);font-size:13px;border:0;background:none}
+#fvRemove:hover{color:#ff8a8d}
 #fvRemove{background:transparent;color:#ff8a8d;border:1px solid #da373c66;padding:8px}
 #fvRemove:hover{background:var(--danger);color:#fff}
 @media (max-width:1100px){
   #friendView{grid-template-columns:1fr}
-  #fvProfBtn{display:grid}
+  #fvProfBtn,#fvStreamTop,#fvWatchTop:not(.hidden){display:grid}
   .fprof{display:none;position:fixed;right:0;top:0;bottom:0;width:min(320px,90vw);z-index:15;box-shadow:-10px 0 40px #000a}
   #friendView.showProf .fprof{display:flex}
 }
@@ -203,7 +224,10 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 .flist .unread{margin-left:auto;background:var(--danger);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;flex:none}
 .flist li.hasUnread .fi b{color:#fff}
 @media (max-width:760px){
-  #home{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  #home{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+  .rail{flex-direction:row;padding:8px 10px}
+  .rail .orb{width:40px;height:40px;font-size:18px}
+  .side #users,.noRoom{display:none}
   .side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}
   .logo.sm{padding:0 8px 0 4px;font-size:18px}
   .nav{width:auto}
@@ -277,7 +301,25 @@ aside h3{margin:0;padding:12px 14px 6px;font-size:12px;text-transform:uppercase;
 .sys{color:var(--muted);font-size:13px;font-style:italic;margin:6px 0}
 #chatForm{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
 #chatForm input{flex:1}
-footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--panel);flex-wrap:wrap;border-top:1px solid #0004}
+.invWrap{position:relative}
+.invpop{position:absolute;top:44px;left:0;z-index:20;background:var(--panel2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:220px;box-shadow:0 8px 24px #0008}
+.invpop.hidden{display:none}
+.invpop small{color:var(--muted);font-size:12px}
+.invpop .code{font-size:20px;text-align:center}
+.hcount{font-size:13px;color:var(--muted)}
+.fbtn{width:38px;height:36px;padding:0;display:grid;place-items:center;background:transparent;font-size:18px}
+.fbtn:hover,.fbtn.open{background:var(--panel2)}
+.reactWrap{position:relative;display:flex}
+.reacts{position:absolute;bottom:44px;left:0;display:flex;gap:2px;padding:4px;background:var(--panel2);border-radius:10px;box-shadow:0 6px 20px #0006;z-index:5}
+.reacts.hidden{display:none}
+#volWrap{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.cc-row{display:flex;gap:6px}
+.cc-row #ccShare{flex:1}
+.cc-row #ccEnd{width:36px;height:auto;background:var(--panel2)}
+.cc-row #quality.hidden{display:none}
+#ccShare.watch{background:var(--ok);color:#fff}
+.cc-row #quality{width:auto;padding:6px 4px;font-size:12px;background:var(--panel2);border:0}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);flex-wrap:wrap;border-top:1px solid #0004}
 .reacts button{padding:8px 10px;font-size:18px;background:transparent}
 .reacts button:hover{background:var(--panel2)}
 #vol{width:110px;padding:0}
@@ -324,13 +366,16 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16p
 
 <!-- ===== APP (depois do login) ===== -->
 <section id="home" class="hidden">
+  <nav class="rail">
+    <button class="nav orb on" data-view="homeView" type="button" title="Início">🏠</button>
+    <button class="nav orb" data-view="friendsView" type="button" title="Amigos">👥<b class="badge hidden" id="reqBadge">0</b></button>
+  </nav>
   <nav class="side">
     <div class="logo sm">Cine<span>Sala</span></div>
-    <button class="nav on" data-view="homeView" type="button">🏠 <span>Início</span></button>
-    <button class="nav" data-view="friendsView" type="button">👥 <span>Amigos</span><b class="badge hidden" id="reqBadge">0</b></button>
     <button class="nav hidden" id="roomNav" data-view="roomView" type="button">📡 <span>Sala atual</span><i class="dot live" id="roomNavDot"></i></button>
-    <div class="sideHead">Amigos</div>
-    <ul id="sideFriends" class="flist"></ul>
+    <ul id="users"></ul>
+    <p class="noRoom" id="noRoom">Você não está em nenhuma sala.</p>
+    <ul id="sideFriends" class="hidden"></ul>
     <span class="spacer"></span>
     <div id="callCard" class="callcard hidden">
       <div class="cc-top">
@@ -338,7 +383,16 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16p
         <div class="cc-txt"><b id="ccTitle">Conectado</b><small id="ccSub"></small></div>
         <button id="ccHang" class="ibtn" type="button" title="Entrar na voz">📞</button>
       </div>
-      <button id="ccShare" type="button">🖥️ <span>Transmitir</span></button>
+      <div class="cc-row">
+        <button id="ccShare" type="button">🖥️ <span>Transmitir</span></button>
+        <button id="ccEnd" class="ibtn hidden" type="button">⛔</button>
+        <select id="quality" title="Qualidade da transmissão">
+          <option value="1080p60">1080p 60</option>
+          <option value="1080p30" selected>1080p 30</option>
+          <option value="720p60">720p 60</option>
+          <option value="720p30">720p 30</option>
+        </select>
+      </div>
     </div>
     <div id="gearMenu" class="gearmenu hidden">
       <label class="gmLabel">🎤 Microfone</label>
@@ -438,10 +492,12 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16p
             <button id="fvStream" class="primary" type="button">📺 Transmitir para —</button>
             <p class="sub" id="fvHint"></p>
           </div>
-          <div class="fbox"><h4>Amigos desde</h4><p id="fvSince">—</p></div>
-          <div class="fbox"><h4>Código de amigo</h4><p class="code" id="fvCode">…</p></div>
+          <div class="fbox fmeta">
+            <div><h4>Amigos desde</h4><p id="fvSince">—</p></div>
+            <div><h4>Código</h4><p class="code" id="fvCode">…</p></div>
+          </div>
           <span style="flex:1"></span>
-          <button id="fvRemove" type="button">Remover amigo</button>
+          <button id="fvRemove" class="link" type="button">Remover amigo</button>
         </div>
       </aside>
     </div>
@@ -468,14 +524,18 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16p
 <!-- ===== ROOM (vai para dentro do app, na view "Sala atual") ===== -->
 <section id="room">
   <header>
-    <span class="title">CineSala</span>
-    <span class="code" id="roomCode">------</span>
-    <button id="copyBtn">Copiar link</button>
-    <span class="pill" id="livePill">Offline</span>
-    <span class="pill" id="countPill">0 assistindo</span>
+    <span class="invWrap">
+      <button id="inviteBtn" type="button">➕ Convidar</button>
+      <div id="invitePop" class="invpop hidden">
+        <small>Código da sala</small>
+        <span class="code" id="roomCode">------</span>
+        <button id="copyBtn" class="primary" type="button">🔗 Copiar link</button>
+        <small>Ou chame direto pela aba Amigos.</small>
+      </div>
+    </span>
+    <span class="hidden" id="livePill"></span><span class="hidden" id="countPill"></span>
     <span class="spacer"></span>
     <button id="roomAdminBtn" class="hidden" type="button">🛡️ Admin</button>
-    <button id="theaterBtn" title="Esconder chat">Modo cinema</button>
     <button id="leaveBtn" class="danger">Sair</button>
   </header>
 
@@ -493,8 +553,6 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16p
       <button id="micBtn" class="hidden" type="button">🎤 Mutar</button>
       <button id="voiceLeave" class="hidden danger" type="button" title="Sair do chat de voz">📞 Sair da voz</button>
     </div>
-    <h3>Na sala</h3>
-    <ul id="users"></ul>
     <h3>Chat</h3>
     <div id="chat"></div>
     <form id="chatForm" autocomplete="off">
@@ -504,21 +562,17 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16p
   </aside>
 
   <footer>
-    <span id="shareCtrls" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button id="shareBtn" class="ok">▶ Iniciar transmissão</button>
-      <select id="quality" title="Qualidade">
-        <option value="1080p60">1080p · 60fps</option>
-        <option value="1080p30" selected>1080p · 30fps</option>
-        <option value="720p60">720p · 60fps</option>
-        <option value="720p30">720p · 30fps</option>
-      </select>
-    </span>
-    <span class="reacts" id="reacts">
-      <button>😂</button><button>😱</button><button>❤️</button><button>👏</button><button>🍿</button><button>💀</button>
+    <span id="shareCtrls" class="hidden"><button id="shareBtn" class="ok">▶ Iniciar transmissão</button></span>
+    <span class="reactWrap">
+      <button id="reactBtn" class="fbtn" type="button" title="Reagir">😀</button>
+      <span class="reacts hidden" id="reacts">
+        <button>😂</button><button>😱</button><button>❤️</button><button>👏</button><button>🍿</button><button>💀</button>
+      </span>
     </span>
     <span class="spacer"></span>
-    <span id="volWrap" style="display:flex;align-items:center;gap:6px" title="Volume da transmissão">🎬🔊<input type="range" id="vol" min="0" max="1" step="0.01" value="1"></span>
-    <button id="fsBtn">⛶ Tela cheia</button>
+    <span id="volWrap" title="Volume da transmissão">🔊<input type="range" id="vol" min="0" max="1" step="0.01" value="1"></span>
+    <button id="theaterBtn" class="fbtn" type="button" title="Esconder o chat (modo cinema)">▭</button>
+    <button id="fsBtn" class="fbtn" type="button" title="Tela cheia">⛶</button>
   </footer>
 </section>
 
@@ -622,7 +676,17 @@ function sdpVideo(sdp) {
     if (re.test(sdp)) sdp = sdp.replace(re, (line, params) => params.includes("x-google-") ? line : `a=fmtp:${pt} ${params};${extra}`);
     else sdp = sdp.replace(new RegExp(`(a=rtpmap:${pt} [^\r\n]*)`), `$1\r\na=fmtp:${pt} ${extra}`);
   }
-  return sdp;
+  return preferH264(sdp);
+}
+/* H.264 primeiro: a maioria das placas de vídeo codifica H.264 no hardware,
+   então 1080p a 60 fps não trava o processador de quem transmite */
+function preferH264(sdp) {
+  const h264 = [...sdp.matchAll(/a=rtpmap:(\d+) H264\/90000/gi)].map(m => m[1])
+    .sort((a, b) => (/packetization-mode=1/.test(sdp.match(new RegExp(`a=fmtp:${b} .*`))?.[0] || "") ? 1 : 0)
+                  - (/packetization-mode=1/.test(sdp.match(new RegExp(`a=fmtp:${a} .*`))?.[0] || "") ? 1 : 0));
+  if (!h264.length) return sdp;
+  return sdp.replace(/^(m=video \S+ \S+) ([\d ]+)$/m, (line, head, list) =>
+    `${head} ${[...h264, ...list.split(" ").filter(pt => !h264.includes(pt))].join(" ")}`);
 }
 /* Opus em estéreo e alta qualidade (som de filme, não de chamada) */
 function sdpTransform(sdp) {
@@ -723,10 +787,11 @@ function showView(id) {
   if (id === "roomView" && !S.role) id = "homeView";
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== id);
   document.querySelector(".main").classList.toggle("flush", id === "roomView" || id === "friendView");
-  document.querySelectorAll(".side .nav[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
+  document.querySelectorAll(".nav[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
+  $("noRoom").classList.toggle("hidden", !!S.role);
   if (id !== "friendView") { F.selected = null; closeDm(); renderSideFriends(); }
 }
-document.querySelectorAll(".side .nav[data-view]").forEach(b => b.onclick = () => { $("gearMenu").classList.add("hidden"); $("meGear").classList.remove("open"); showView(b.dataset.view); });
+document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => { $("gearMenu").classList.add("hidden"); $("meGear").classList.remove("open"); showView(b.dataset.view); });
 function isAdmin(uid) { return !!uid && uid === ADMIN_UID; }
 
 let signupMode = false;
@@ -1008,17 +1073,16 @@ function friendLi(f, opts = {}) {
 }
 function emptyLi(text) { const li = document.createElement("li"); li.className = "empty"; li.textContent = text; return li; }
 
+/* A lista de amigos fica só na aba Amigos; o número no botão soma pedidos e mensagens novas */
 function renderSideFriends() {
-  const ul = $("sideFriends"); ul.textContent = "";
-  const list = acceptedFriends();
-  if (!list.length) ul.append(emptyLi("Nenhum amigo ainda"));
-  for (const f of list) ul.append(friendLi(f));
+  let n = [...F.pairs.values()].filter(p => p.status === "pending" && p.from !== S.uid).length;
+  for (const c of F.unread.values()) n += c;
+  $("reqBadge").textContent = n > 99 ? "99+" : n; $("reqBadge").classList.toggle("hidden", !n);
 }
 function renderFriends() {
   renderSideFriends();
   const incoming = [], outgoing = [];
   for (const [id, p] of F.pairs) if (p.status === "pending") (p.from === S.uid ? outgoing : incoming).push([id, p]);
-  $("reqBadge").textContent = incoming.length; $("reqBadge").classList.toggle("hidden", !incoming.length);
 
   const rin = $("reqIn"); rin.textContent = ""; $("reqInBox").classList.toggle("hidden", !incoming.length);
   for (const [id, p] of incoming) {
@@ -1111,8 +1175,7 @@ function renderFriendView() {
   $("fvStreamTop").title = $("fvStream").textContent.replace(/^\S+ /, "");
   $("fvHint").textContent =
     f.state === "off" ? `${f.name} está offline — o convite fica esperando por 10 minutos.` :
-    inRoom ? "Seu amigo vai receber um aviso na tela para entrar. Para transmitir, use “Iniciar transmissão” dentro da sala." :
-    "Você escolhe a tela/aba, a sala é criada e seu amigo recebe o convite na hora.";
+    "";
 }
 $("fvStream").onclick = () => F.selected && streamTo(F.selected);
 $("fvStreamTop").onclick = () => $("fvStream").click();
@@ -1311,15 +1374,19 @@ function enterRoom() {
   $("roomCode").textContent = S.code;
   history.replaceState(null, "", "#" + S.code);
   $("shareCtrls").classList.remove("hidden");
+  S.noWatch = false;
   updateShareBtn();
+  joinVoice();   // quem entra na sala já entra na voz com o microfone ligado
   if (S.role === "host") {
     $("phTitle").textContent = "Você é o anfitrião";
-    $("phText").textContent = "Clique em “Iniciar transmissão”, escolha a aba/tela e marque “Compartilhar áudio”.";
+    $("phText").textContent = "Clique em “🖥️ Transmitir” e escolha a tela ou a janela.";
   }
 }
 
 /* ---------- Room UI ---------- */
 function shareLink() { return location.href.split("#")[0] + "#" + S.code; }
+$("inviteBtn").onclick = e => { e.stopPropagation(); $("invitePop").classList.toggle("hidden"); };
+document.addEventListener("click", e => { if (!e.target.closest(".invWrap")) $("invitePop").classList.add("hidden"); });
 $("copyBtn").onclick = async () => {
   try { await navigator.clipboard.writeText(shareLink()); toast("Link copiado! Mande para seus amigos."); }
   catch { prompt("Copie o link:", shareLink()); }
@@ -1349,8 +1416,8 @@ function renderUsers(list) {
       li.classList.add("clickable"); li.title = "Clique para ajustar o volume desta pessoa";
       li.onclick = e => { if (e.target.closest("button")) return; V.volOpen = V.volOpen === u.id ? null : u.id; renderUsers(list); };
     }
-    if (u.admin) { const t = document.createElement("span"); t.className = "tag admin"; t.textContent = "ADMIN"; li.append(t); }
-    if (u.host) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "ANFITRIÃO"; if (u.admin) t.style.marginLeft = "4px"; li.append(t); }
+    if (u.admin) { const t = document.createElement("span"); t.className = "tag admin"; t.textContent = "ADMIN"; t.dataset.ico = "🛡️"; t.title = "Admin"; li.append(t); }
+    if (u.host) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "ANFITRIÃO"; t.dataset.ico = "👑"; t.title = "Anfitrião"; if (u.admin) t.style.marginLeft = "4px"; li.append(t); }
     else if (S.role === "host" && !u.admin) {
       const k = document.createElement("button"); k.className = "kick"; k.textContent = "Expulsar";
       k.onclick = () => { if (confirm(`Expulsar ${u.name} da sala?`)) hostKick(u.id); };
@@ -1400,11 +1467,18 @@ function updateSide() {
     $("ccIco").textContent = live ? "🔴" : V.on ? "📶" : "📺";
     $("ccTitle").textContent = live ? "Transmitindo" : V.on ? "Voz conectada" : "Na sala";
     $("ccTitle").classList.toggle("live", live);
-    $("ccSub").textContent = (S.role === "host" ? "Sua sala" : `Sala de ${S.hostName || "…"}`) + " · " + S.code;
+    $("ccSub").textContent = (S.role === "host" ? "Sua sala" : `Sala de ${S.hostName || "…"}`);
     const b = $("shareBtn"), c = $("ccShare");
     c.disabled = b.disabled; c.title = b.title || b.textContent.replace(/^\S+\s/, "");
     c.classList.toggle("on", b.classList.contains("danger"));
-    c.lastChild.textContent = live ? "Parar" : b.classList.contains("danger") ? "Encerrar a de " + (S.presenter?.name || "") : b.disabled ? (S.presenter?.name || "") + " transmitindo" : "Transmitir";
+    const other = !live && S.presenter && S.presenter.id !== S.peer?.id;
+    c.disabled = false; c.classList.toggle("on", live); c.classList.toggle("watch", !!other && !!S.noWatch);
+    c.firstChild.textContent = live ? "🖥️ " : other ? (S.noWatch ? "▶️ " : "⏹️ ") : "🖥️ ";
+    c.lastChild.textContent = live ? "Parar" : other ? (S.noWatch ? "Assistir " + S.presenter.name : "Parar de assistir") : "Transmitir";
+    c.title = other ? (S.noWatch ? "" : `Parar de assistir a tela de ${S.presenter.name} (você continua na sala)`) : "";
+    $("quality").classList.toggle("hidden", !!other);
+    $("ccEnd").classList.toggle("hidden", !(other && S.role === "host"));
+    $("ccEnd").title = other ? `Encerrar a transmissão de ${S.presenter.name}` : "";
   }
   $("meStatus").textContent = live ? "🔴 Ao vivo" : V.on ? "Em voz" : inRoom ? "Na sala" : "Online";
   $("meStatus").className = live ? "live" : V.on ? "voz" : "";
@@ -1415,7 +1489,11 @@ function updateSide() {
   $("meDeaf").classList.toggle("off", V.deaf);
   $("meDeaf").title = V.deaf ? "Voltar a ouvir as vozes" : "Silenciar a voz de todos";
 }
-$("ccShare").onclick = () => $("shareBtn").click();
+$("ccShare").onclick = () => {
+  if (S.presenter && S.presenter.id !== S.peer?.id && !S.stream) return setWatching(!!S.noWatch);
+  $("shareBtn").click();
+};
+$("ccEnd").onclick = () => $("shareBtn").click();
 $("ccHang").onclick = () => { if (V.on) { leaveVoice(); sysMsg("Você saiu do chat de voz."); } else joinVoice(); };
 $("meMic").onclick = () => {
   if (!S.role) return toast("Entre numa sala para usar o chat de voz.");
@@ -1437,7 +1515,7 @@ document.addEventListener("click", e => {
 });
 
 function setLive(on) {
-  const p = $("livePill"); p.textContent = on ? "● AO VIVO" : "Offline"; p.classList.toggle("live", on);
+  const p = $("livePill"); p.textContent = on ? "● AO VIVO" : "Aguardando"; p.classList.toggle("live", on);
   $("roomNavDot").className = "dot " + (on ? "live" : "on");
   setPresence(); updateSide();
 }
@@ -1451,6 +1529,8 @@ $("chatForm").onsubmit = e => {
   else S.hostConn?.open && S.hostConn.send(m);
 };
 let lastReact = 0;
+$("reactBtn").onclick = e => { e.stopPropagation(); $("reacts").classList.toggle("hidden"); $("reactBtn").classList.toggle("open"); };
+document.addEventListener("click", e => { if (!e.target.closest(".reactWrap")) { $("reacts").classList.add("hidden"); $("reactBtn").classList.remove("open"); } });
 $("reacts").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (Date.now() - lastReact < 400) return; lastReact = Date.now();
@@ -1546,6 +1626,7 @@ function hostOnRoomData(conn, v, d) {
   if (d.t === "chat") hostBroadcastChat({ t: "chat", name: v.name, text: String(d.text || "").slice(0, 400), ts: Date.now() });
   else if (d.t === "react") { showReaction(d.e, v.name); broadcast({ t: "react", e: d.e, name: v.name }); }
   else if (d.t === "voice") { v.voice = !!d.on; v.muted = !!d.muted; hostSyncUsers(); }
+  else if (d.t === "watch") { v.nw = !d.on; hostSyncUsers(); }
   else if (d.t === "present") {   // espectador começou/parou de transmitir a tela dele
     if (d.on && S.presenter && S.presenter.id !== conn.peer) { conn.send({ t: "presentBusy", name: S.presenter.name }); return; }
     if (d.on) hostSetPresenter({ id: conn.peer, name: v.name });
@@ -1590,8 +1671,8 @@ function broadcast(msg, exceptId) {
 }
 function hostBroadcastChat(m) { addChat(m); broadcast(m); }
 function hostSyncUsers() {
-  const list = [{ id: S.peer.id, name: S.name, host: true, admin: isAdmin(S.uid), voice: V.on, muted: V.muted },
-    ...[...S.viewers].map(([id, v]) => ({ id, name: v.name, admin: isAdmin(v.uid), voice: !!v.voice, muted: !!v.muted }))];
+  const list = [{ id: S.peer.id, name: S.name, host: true, admin: isAdmin(S.uid), voice: V.on, muted: V.muted, nw: S.noWatch },
+    ...[...S.viewers].map(([id, v]) => ({ id, name: v.name, admin: isAdmin(v.uid), voice: !!v.voice, muted: !!v.muted, nw: !!v.nw }))];
   S.users = list;
   renderUsers(list); broadcast({ t: "users", list });
   syncOutgoing();
@@ -1608,7 +1689,9 @@ async function tuneSenders(pc) {
       p.encodings[0].maxBitrate = q.bps;
       p.encodings[0].maxFramerate = q.fps;
       p.encodings[0].scaleResolutionDownBy = 1;
-      p.degradationPreference = "maintain-resolution";   // se a internet apertar, cai o fps, não a nitidez
+      // 60 fps (jogos): se a internet ou o PC apertar, cai um pouco a resolução e o vídeo continua fluido.
+      // 30 fps (filmes): cai o fps e a imagem continua nítida.
+      p.degradationPreference = q.fps >= 60 ? "maintain-framerate" : "maintain-resolution";
     } else {
       p.encodings[0].maxBitrate = AUDIO_BPS;
     }
@@ -1625,8 +1708,17 @@ function isMember(id) {
   return id === PREFIX + S.code || S.users.some(u => u.id === id);
 }
 function roomTargets() {
-  if (S.role === "host") return [...S.viewers.keys()];
-  return S.users.map(u => u.id).filter(id => id !== S.peer?.id);
+  if (S.role === "host") return [...S.viewers].filter(([, v]) => !v.nw).map(([id]) => id);
+  return S.users.filter(u => !u.nw && u.id !== S.peer?.id).map(u => u.id);
+}
+/* Parar de assistir / voltar a assistir (a voz continua) */
+function setWatching(on) {
+  S.noWatch = !on;
+  if (!on) closeIn();
+  if (S.role === "host") hostSyncUsers();
+  else S.hostConn?.open && S.hostConn.send({ t: "watch", on });
+  if (!S.stream) waitingScreen();
+  updateShareBtn();
 }
 /* Liga para quem ainda não recebe a minha tela e desliga quem saiu */
 function syncOutgoing() {
@@ -1649,6 +1741,7 @@ function callPeer(id) {
 function onIncomingCall(call) {
   if (call.metadata?.kind === "voice") return onVoiceCall(call);
   if (!isMember(call.peer) && call.peer !== S.presenter?.id) { try { call.close(); } catch {} return; }
+  if (S.noWatch) { try { call.close(); } catch {} return; }
   closeIn();
   S.inCall = call;
   call.answer(undefined, { sdpTransform });
@@ -1679,6 +1772,7 @@ function onPresenter(prev) {
     S.hostConn?.open && S.hostConn.send({ t: "present", on: false });
   }
   if (!mine && S.stream) { stopLocal(); toast(p ? "Sua transmissão foi encerrada." : "O anfitrião encerrou a sua transmissão."); }
+  if (p?.id !== prev?.id && S.noWatch) setWatching(true);
   if (p?.id !== prev?.id) {
     if (p) sysMsg(mine ? "Você está transmitindo para a sala." : `${p.name} começou a transmitir.`);
     else if (prev) sysMsg(`${prev.name} parou de transmitir.`);
@@ -1735,6 +1829,10 @@ function applyStream(stream) {
   if (vt && "contentHint" in vt) vt.contentHint = "motion";
   if (!stream.getAudioTracks().length) {
     toast("⚠️ Sem áudio! Pare e inicie de novo marcando “Compartilhar áudio” na janela de escolha.", 8000);
+  }
+  /* Tela inteira + som do sistema: o Windows grava tudo que sai na caixa de som, inclusive a call */
+  else if (vt?.getSettings?.().displaySurface === "monitor" && V.on) {
+    toast("⚠️ Você está transmitindo a tela inteira com o som do PC, então a voz da call vai junto e seus amigos se ouvem. Para jogos, pare e escolha a aba “Janela” com a janela do jogo.", 12000);
   }
   vt.addEventListener("ended", () => { if (S.stream === stream) stopShare(); });
   S.stream = stream;
@@ -1890,7 +1988,7 @@ function startViewer(name, code) {
         case "full": failJoin("A sala está cheia."); break;
         case "users":
           if (!Array.isArray(d.list)) break;
-          S.users = d.list.map(u => ({ id: String(u.id), name: cleanName(u.name), host: !!u.host, admin: !!u.admin, voice: !!u.voice, muted: !!u.muted }));
+          S.users = d.list.map(u => ({ id: String(u.id), name: cleanName(u.name), host: !!u.host, admin: !!u.admin, voice: !!u.voice, muted: !!u.muted, nw: !!u.nw }));
           renderUsers(S.users);
           if (S.inCall && !isMember(S.inCall.peer)) { closeIn(); if (!S.stream) waitingScreen(); }
           syncOutgoing();   // se eu estou transmitindo, ligo para quem acabou de entrar
@@ -1934,8 +2032,8 @@ function waitingScreen() {
   $("video").srcObject = null;
   $("placeholder").classList.remove("hidden");
   const p = S.presenter && S.presenter.id !== S.peer?.id ? S.presenter : null;
-  $("phTitle").textContent = p ? `Conectando à tela de ${p.name}…` : "Aguardando transmissão…";
-  $("phText").textContent = p ? "O vídeo aparece em alguns segundos." : "Ninguém está transmitindo agora. Qualquer pessoa da sala pode clicar em “Iniciar transmissão”.";
+  $("phTitle").textContent = p && S.noWatch ? `Você parou de assistir ${p.name}` : p ? `Conectando à tela de ${p.name}…` : "Aguardando transmissão…";
+  $("phText").textContent = p && S.noWatch ? "Você continua na sala e na voz. Clique em “Assistir” para voltar." : p ? "O vídeo aparece em alguns segundos." : "Ninguém está transmitindo agora. Qualquer pessoa da sala pode clicar em “Transmitir”.";
   $("clickToPlay").classList.add("hidden");
   $("stats").classList.add("hidden");
 }
