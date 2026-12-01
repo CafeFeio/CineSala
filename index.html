@@ -62,6 +62,9 @@ label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;colo
 .rail .orb.on{border-radius:16px;background:var(--accent)}
 .rail .orb .badge{position:absolute;right:-4px;bottom:-4px;margin:0;border:3px solid var(--bg)}
 .noRoom{color:var(--muted);font-size:13px;padding:6px 8px;margin:0}
+#home.fmode #roomNav,#home.fmode .side #users{display:none}
+#sideFr{display:flex;flex-direction:column;gap:4px;min-height:0}
+#sideFr.hidden{display:none}
 .side #users{list-style:none;margin:0 0 0 14px;padding:0 0 0 8px;border-left:2px solid var(--line);overflow:auto;max-height:none}
 .side #users li{padding:5px 6px;font-size:14px}
 .side #users li > span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -305,7 +308,20 @@ aside h3{margin:0;padding:12px 14px 6px;font-size:12px;text-transform:uppercase;
 .invpop{position:absolute;top:44px;left:0;z-index:20;background:var(--panel2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:220px;box-shadow:0 8px 24px #0008}
 .invpop.hidden{display:none}
 .invpop small{color:var(--muted);font-size:12px}
-.invpop .code{font-size:20px;text-align:center}
+.invpop{width:300px}
+.invpop .code{font-size:18px;text-align:center;flex:1}
+.invcode{display:flex;gap:6px}
+.invcode button{padding:6px 10px;font-size:13px;white-space:nowrap}
+.invlist{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.invlist li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:8px}
+.invlist li:hover{background:var(--panel)}
+.invlist .avw{position:relative;flex:none}
+.invlist .avw .dot{position:absolute;right:-2px;bottom:-2px;border:3px solid var(--panel2);width:13px;height:13px}
+.invlist .fi{flex:1;min-width:0}
+.invlist .fi b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invlist .fi small{display:block}
+.invlist button{padding:5px 10px;font-size:12px}
+.invlist .empty{font-size:13px}
 .hcount{font-size:13px;color:var(--muted)}
 .fbtn{width:38px;height:36px;padding:0;display:grid;place-items:center;background:transparent;font-size:18px}
 .fbtn:hover,.fbtn.open{background:var(--panel2)}
@@ -375,7 +391,10 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
     <button class="nav hidden" id="roomNav" data-view="roomView" type="button">📡 <span>Sala atual</span><i class="dot live" id="roomNavDot"></i></button>
     <ul id="users"></ul>
     <p class="noRoom" id="noRoom">Você não está em nenhuma sala.</p>
-    <ul id="sideFriends" class="hidden"></ul>
+    <div id="sideFr" class="hidden">
+      <div class="sideHead">Mensagens diretas</div>
+      <ul id="sideFriends" class="flist"></ul>
+    </div>
     <span class="spacer"></span>
     <div id="callCard" class="callcard hidden">
       <div class="cc-top">
@@ -527,10 +546,10 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
     <span class="invWrap">
       <button id="inviteBtn" type="button">➕ Convidar</button>
       <div id="invitePop" class="invpop hidden">
-        <small>Código da sala</small>
-        <span class="code" id="roomCode">------</span>
-        <button id="copyBtn" class="primary" type="button">🔗 Copiar link</button>
-        <small>Ou chame direto pela aba Amigos.</small>
+        <small>Convidar amigos</small>
+        <ul id="invList" class="invlist"></ul>
+        <small>Ou mande o código da sala</small>
+        <div class="invcode"><span class="code" id="roomCode">------</span><button id="copyBtn" class="primary" type="button">🔗 Copiar link</button></div>
       </div>
     </span>
     <span class="hidden" id="livePill"></span><span class="hidden" id="countPill"></span>
@@ -788,7 +807,13 @@ function showView(id) {
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== id);
   document.querySelector(".main").classList.toggle("flush", id === "roomView" || id === "friendView");
   document.querySelectorAll(".nav[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
-  $("noRoom").classList.toggle("hidden", !!S.role);
+  /* Bolinha de amigos: a coluna mostra a lista de amigos. Bolinha de início: a sala atual. */
+  const fmode = id === "friendsView" || id === "friendView";
+  $("home").classList.toggle("fmode", fmode);
+  document.querySelector('.orb[data-view="homeView"]').classList.toggle("on", !fmode);
+  document.querySelector('.orb[data-view="friendsView"]').classList.toggle("on", fmode);
+  $("sideFr").classList.toggle("hidden", !fmode);
+  $("noRoom").classList.toggle("hidden", !!S.role || fmode);
   if (id !== "friendView") { F.selected = null; closeDm(); renderSideFriends(); }
 }
 document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => { $("gearMenu").classList.add("hidden"); $("meGear").classList.remove("open"); showView(b.dataset.view); });
@@ -1075,6 +1100,10 @@ function emptyLi(text) { const li = document.createElement("li"); li.className =
 
 /* A lista de amigos fica só na aba Amigos; o número no botão soma pedidos e mensagens novas */
 function renderSideFriends() {
+  const ul = $("sideFriends"); ul.textContent = "";
+  const list = acceptedFriends();
+  if (!list.length) ul.append(emptyLi("Nenhum amigo ainda"));
+  for (const f of list) { const li = friendLi(f); if (F.selected === f.uid) li.classList.add("on"); ul.append(li); }
   let n = [...F.pairs.values()].filter(p => p.status === "pending" && p.from !== S.uid).length;
   for (const c of F.unread.values()) n += c;
   $("reqBadge").textContent = n > 99 ? "99+" : n; $("reqBadge").classList.toggle("hidden", !n);
@@ -1204,7 +1233,8 @@ async function sendInvite(uid) {
   try {
     await db.collection("invites").add({ from: S.uid, fromName: S.name, to: uid, room: S.code, at: ts() });
     toast(`Convite enviado para ${f.name}! 📨`);
-  } catch (e) { toast("Não consegui enviar o convite: " + permMsg(e), 6000); }
+    return true;
+  } catch (e) { toast("Não consegui enviar o convite: " + permMsg(e), 6000); return false; }
 }
 function joinRoom(code) {
   if (S.code === code && S.role) return showView("roomView");
@@ -1385,7 +1415,26 @@ function enterRoom() {
 
 /* ---------- Room UI ---------- */
 function shareLink() { return location.href.split("#")[0] + "#" + S.code; }
-$("inviteBtn").onclick = e => { e.stopPropagation(); $("invitePop").classList.toggle("hidden"); };
+$("inviteBtn").onclick = e => { e.stopPropagation(); if ($("invitePop").classList.toggle("hidden")) return; renderInvList(); };
+const invSent = new Set();
+function renderInvList() {
+  const ul = $("invList"); ul.textContent = "";
+  const list = acceptedFriends().filter(f => f.room !== S.code);
+  if (!list.length) return ul.append(emptyLi("Nenhum amigo para convidar."));
+  for (const f of list) {
+    const li = document.createElement("li");
+    const fi = document.createElement("div"); fi.className = "fi";
+    const b = document.createElement("b"); b.textContent = f.name;
+    const sm = document.createElement("small"); sm.textContent = f.text;
+    fi.append(b, sm);
+    const k = `${S.code}:${f.uid}`;
+    const bt = document.createElement("button"); bt.type = "button";
+    bt.className = invSent.has(k) ? "" : "primary"; bt.textContent = invSent.has(k) ? "Enviado ✓" : "Convidar"; bt.disabled = invSent.has(k);
+    bt.onclick = async e => { e.stopPropagation(); bt.disabled = true; if (await sendInvite(f.uid)) invSent.add(k); renderInvList(); };
+    li.append(avatarEl(f.name, f.state), fi, bt);
+    ul.append(li);
+  }
+}
 document.addEventListener("click", e => { if (!e.target.closest(".invWrap")) $("invitePop").classList.add("hidden"); });
 $("copyBtn").onclick = async () => {
   try { await navigator.clipboard.writeText(shareLink()); toast("Link copiado! Mande para seus amigos."); }
