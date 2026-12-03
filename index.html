@@ -478,6 +478,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
     <div id="gearMenu" class="gearmenu hidden">
       <label class="gmLabel">🎤 Microfone</label>
       <select id="micSel" title="Microfone"><option value="">Entre na voz para escolher</option></select>
+      <button id="turnBtn" type="button" class="nav">📡 <span>Retransmissão (TURN)</span></button>
       <button class="nav hidden" id="adminBtn" data-view="adminView" type="button">🛡️ <span>Painel de admin</span></button>
       <button id="logoutBtn" type="button" class="nav">↩ <span>Sair da conta</span></button>
     </div>
@@ -684,6 +685,19 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 12px
 
 <div id="toast" class="hidden"></div>
 
+<!-- Retransmissão (TURN) da própria pessoa -->
+<div id="turnModal" class="modal hidden">
+  <form class="mbox" id="turnForm" autocomplete="off">
+    <h3>📡 Sua retransmissão (TURN)</h3>
+    <small>Quando a rede de alguém bloqueia a conexão direta, o vídeo passa por um servidor de retransmissão. Crie uma conta grátis em <b>expressturn.com</b> (1.000 GB por mês) e copie os dados do painel. Fica salvo só neste navegador.</small>
+    <input id="tuServer" placeholder="Servidor (ex.: free.expressturn.com:3478)">
+    <input id="tuUser" placeholder="Usuário">
+    <input id="tuPass" placeholder="Senha" type="password" autocomplete="new-password">
+    <div class="err" id="tuErr"></div>
+    <div class="mBtns"><button type="button" id="tuClear" class="redTxt">Remover</button><span style="flex:1"></span><button type="button" id="tuCancel">Cancelar</button><button class="primary">Salvar</button></div>
+  </form>
+</div>
+
 <!-- Criar grupo / adicionar amigos ao grupo -->
 <div id="modal" class="modal hidden">
   <form class="mbox" id="mForm" autocomplete="off">
@@ -726,26 +740,28 @@ const PEER_OPTS = {
   config: {
     iceServers: [
       { urls: ["stun:stun.l.google.com:19302", "stun:stun.relay.metered.ca:80"] },
-      // Retransmissão pública e gratuita do PeerJS (a de antes): sem limite, mas às vezes fica fora do ar
+      // Retransmissão pública e gratuita do PeerJS: reserva, às vezes fica fora do ar
       { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" },
-      // Retransmissão (Metered) para quem não consegue conectar direto. Porta 443/TCP passa até por rede de empresa.
-      {
-        urls: [
-          "turn:sa.relay.metered.ca:80",
-          "turn:sa.relay.metered.ca:80?transport=tcp",
-          "turn:sa.relay.metered.ca:443",
-          "turns:sa.relay.metered.ca:443?transport=tcp",
-        ],
-        username: "c01800558c122ddc35112881",
-        credential: "8X8CAdnwADJ16qXC",
-      },
+      // Nenhuma senha de retransmissão fica no código: cada pessoa coloca a sua na engrenagem ⚙️ (veja myTurn)
     ],
   },
 };
 
+/* Retransmissão (TURN) da própria pessoa, salva só neste navegador */
+function myTurn() { try { return JSON.parse(localStorage.getItem("cinesala-turn") || "null"); } catch { return null; } }
+function turnEntry(t) {
+  let host = String(t.server || "").trim().replace(/^turns?:/i, "").replace(/\?.*$/, "");
+  if (!host) return null;
+  if (!/:\d+$/.test(host)) host += ":3478";
+  const urls = [`turn:${host}`, `turn:${host}?transport=tcp`];
+  if (/:443$/.test(host)) urls.push(`turns:${host}?transport=tcp`);
+  return { urls, username: String(t.user || ""), credential: String(t.pass || ""), mine: true };
+}
+{ const t = myTurn(), e = t && turnEntry(t); if (e) PEER_OPTS.config.iceServers.unshift(e); }
+
 /* ▼ RETRANSMISSÃO DA CLOUDFLARE (grátis até 1.000 GB por mês).
    Cole aqui o endereço do seu Worker (veja cloudflare-turn-worker.js).
-   Quando estiver preenchido, ele substitui a Metered, que só tem 500 MB. ▼ */
+   Quando estiver preenchido, ele substitui as outras retransmissões. ▼ */
 const TURN_URL = "";
 if (TURN_URL) {
   fetch(TURN_URL).then(r => r.json()).then(d => {
@@ -756,7 +772,7 @@ if (TURN_URL) {
     const ice = PEER_OPTS.config.iceServers;   // as próximas conexões já usam a lista nova
     for (let i = ice.length - 1; i >= 0; i--) if (ice[i].username) ice.splice(i, 1);
     ice.push(...list);
-  }).catch(e => console.warn("TURN da Cloudflare indisponível, usando a Metered", e));
+  }).catch(e => console.warn("TURN da Cloudflare indisponível, usando as outras", e));
 }
 
 /* ---------- Helpers ---------- */
@@ -2108,16 +2124,18 @@ function watchIncoming(call) {
   S.diagTimer = setInterval(async () => {
     if (S.inCall !== call) return clearInterval(S.diagTimer);
     const pc = call.peerConnection; if (!pc) return;
-    let bytes = 0, frames = 0, codec = "";
+    let bytes = 0, frames = 0, codec = "", cand = { l: {}, r: {} };
     try {
       const st = await pc.getStats(), codecs = {};
       st.forEach(r => { if (r.type === "codec") codecs[r.id] = r.mimeType || ""; });
+      st.forEach(r => { if (r.type === "local-candidate" || r.type === "remote-candidate") { const k = r.type[0]; cand[k][r.candidateType] = (cand[k][r.candidateType] || 0) + 1; } });
       st.forEach(r => { if (r.type === "inbound-rtp" && r.kind === "video") { bytes = r.bytesReceived || 0; frames = r.framesDecoded || 0; codec = codecs[r.codecId] || ""; } });
     } catch {}
     if (S.inCall !== call) return;
     if (frames > 0) { clearInterval(S.diagTimer); S.diagRetries = 0; return; }
     const ice = pc.iceConnectionState, kb = Math.round(bytes / 1024), cname = codec.split("/")[1] || "";
-    const diag = `conexão: ${ice} · recebido: ${kb} KB${cname ? " · " + cname : ""}`;
+    const ct = o => ["host", "srflx", "relay"].map(t => `${t === "srflx" ? "stun" : t === "relay" ? "turn" : "local"} ${o[t] || 0}`).join("/");
+    const diag = `conexão: ${ice} · recebido: ${kb} KB${cname ? " · " + cname : ""} · você: ${ct(cand.l)} · ${who0()}: ${ct(cand.r)}`;
     $("stats").textContent = "Carregando o vídeo… " + diag; $("stats").classList.remove("hidden");
     if (Date.now() - t0 < 8000) return;
     clearInterval(S.diagTimer);
@@ -2132,11 +2150,12 @@ function watchIncoming(call) {
     $("placeholder").classList.remove("hidden");
     $("phTitle").textContent = "O vídeo não está chegando";
     $("phText").textContent = bytes === 0
-      ? `A conexão de vídeo entre você e ${who} não abriu. Normalmente é a rede de um dos dois bloqueando. Tentem os dois dar Ctrl+F5, ou usar outra rede (por exemplo, o roteador do celular). (${diag})`
+      ? `A conexão de vídeo entre você e ${who} não abriu. Normalmente é a rede de um dos dois bloqueando. ${myTurn() ? "Tentem os dois dar Ctrl+F5, ou usar outra rede (por exemplo, o roteador do celular)." : "Configure sua retransmissão em ⚙️ → Retransmissão (TURN) e tente de novo."} (${diag})`
       : `O vídeo chega mas este computador não consegue abrir. Atualize o Chrome e dê Ctrl+F5. (${diag})`;
     sysMsg("Vídeo não chegou: " + diag);
   }, 2000);
 }
+function who0() { return S.presenter?.name || "ela"; }
 function rewatch() { setWatching(false); setTimeout(() => { if (S.noWatch) setWatching(true); }, 800); }
 function closeIn() {
   const c = S.inCall; S.inCall = null;
@@ -2546,6 +2565,31 @@ $("voiceJoin").onclick = () => joinVoice();
 $("voiceLeave").onclick = () => { leaveVoice(); sysMsg("Você saiu do chat de voz."); };
 $("micBtn").onclick = () => toggleMute();
 $("micSel").onchange = () => switchMic($("micSel").value);
+function turnLabel() { $("turnBtn").lastChild.textContent = myTurn() ? "Retransmissão (TURN) ✓" : "Retransmissão (TURN)"; }
+turnLabel();
+$("turnBtn").onclick = () => {
+  $("gearMenu").classList.add("hidden"); $("meGear").classList.remove("open");
+  const t = myTurn() || {};
+  $("tuServer").value = t.server || ""; $("tuUser").value = t.user || ""; $("tuPass").value = t.pass || ""; $("tuErr").textContent = "";
+  $("turnModal").classList.remove("hidden"); $("tuServer").focus();
+};
+$("tuCancel").onclick = () => $("turnModal").classList.add("hidden");
+$("turnModal").onclick = e => { if (e.target === $("turnModal")) $("turnModal").classList.add("hidden"); };
+function applyMyTurn() {
+  const ice = PEER_OPTS.config.iceServers;
+  for (let i = ice.length - 1; i >= 0; i--) if (ice[i].mine) ice.splice(i, 1);
+  const t = myTurn(), e = t && turnEntry(t); if (e) ice.unshift(e);
+  turnLabel();
+}
+$("tuClear").onclick = () => { try { localStorage.removeItem("cinesala-turn"); } catch {} applyMyTurn(); $("turnModal").classList.add("hidden"); toast("Retransmissão removida."); };
+$("turnForm").onsubmit = e => {
+  e.preventDefault();
+  const t = { server: $("tuServer").value.trim(), user: $("tuUser").value.trim(), pass: $("tuPass").value.trim() };
+  if (!t.server || !t.user || !t.pass) { $("tuErr").textContent = "Preencha servidor, usuário e senha."; return; }
+  store.set("cinesala-turn", JSON.stringify(t)); applyMyTurn();
+  $("turnModal").classList.add("hidden");
+  toast(S.role ? "Retransmissão salva. Ela vale a partir da próxima conexão (saia e entre na sala)." : "Retransmissão salva! ✅");
+};
 navigator.mediaDevices?.addEventListener?.("devicechange", () => { if (V.on) fillMics(); });
 
 /* Quem liga é sempre o de ID "menor", para não haver ligação dupla */
