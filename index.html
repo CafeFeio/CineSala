@@ -794,12 +794,14 @@ function sdpVideo(sdp) {
     if (re.test(sdp)) sdp = sdp.replace(re, (line, params) => params.includes("x-google-") ? line : `a=fmtp:${pt} ${params};${extra}`);
     else sdp = sdp.replace(new RegExp(`(a=rtpmap:${pt} [^\r\n]*)`), `$1\r\na=fmtp:${pt} ${extra}`);
   }
-  return preferH264(sdp);
+  // se o H.264 já falhou neste computador, pede VP8 (quem transmite usa o que vem primeiro na resposta)
+  return S.noH264 ? preferCodec(sdp, "VP8") : preferCodec(sdp, "H264");
 }
+function preferH264(sdp) { return preferCodec(sdp, "H264"); }
 /* H.264 primeiro: a maioria das placas de vídeo codifica H.264 no hardware,
    então 1080p a 60 fps não trava o processador de quem transmite */
-function preferH264(sdp) {
-  const h264 = [...sdp.matchAll(/a=rtpmap:(\d+) H264\/90000/gi)].map(m => m[1])
+function preferCodec(sdp, codec) {
+  const h264 = [...sdp.matchAll(new RegExp(`a=rtpmap:(\\d+) ${codec}\\/90000`, "gi"))].map(m => m[1])
     .sort((a, b) => (/packetization-mode=1/.test(sdp.match(new RegExp(`a=fmtp:${b} .*`))?.[0] || "") ? 1 : 0)
                   - (/packetization-mode=1/.test(sdp.match(new RegExp(`a=fmtp:${a} .*`))?.[0] || "") ? 1 : 0));
   if (!h264.length) return sdp;
@@ -845,6 +847,7 @@ const S = {
   statsTimer: null,
   leaving: false,
 };
+S.noH264 = store.get("cinesala-noh264") === "1";   // este computador não abriu H.264 antes
 
 /* Chat de voz */
 const V = {
@@ -1735,7 +1738,10 @@ $("video").ondblclick = () => $("fsBtn").click();
 $("vol").oninput = e => { $("video").volume = +e.target.value; store.set("cinesala-vol", e.target.value); };
 { const v = store.get("cinesala-vol"); if (v !== null) { $("vol").value = v; $("video").volume = +v; } }
 $("leaveBtn").onclick = () => leave();
-$("playBtn").onclick = () => { $("video").play().then(() => $("clickToPlay").classList.add("hidden")).catch(() => {}); };
+$("playBtn").onclick = () => {
+  $("clickToPlay").classList.add("hidden");   // se o vídeo ainda não chegou, ele começa sozinho quando chegar
+  $("video").play().catch(e => { if (e.name === "NotAllowedError") $("clickToPlay").classList.remove("hidden"); });
+};
 
 function renderUsers(list) {
   const ul = $("users"); ul.textContent = "";
@@ -2086,6 +2092,7 @@ function onIncomingCall(call) {
   closeIn();
   S.inCall = call;
   call.answer(undefined, { sdpTransform });
+  watchIncoming(call);
   call.on("stream", remote => { if (S.inCall === call && !S.stream) showRemote(remote); });
   call.on("close", () => {
     if (S.inCall !== call) return;
@@ -2094,6 +2101,43 @@ function onIncomingCall(call) {
   });
   call.on("error", e => console.warn("call", e));
 }
+/* O vídeo chegou mesmo? Se em 8 s nada apareceu, descobre o motivo e tenta resolver sozinho */
+function watchIncoming(call) {
+  clearInterval(S.diagTimer);
+  const t0 = Date.now();
+  S.diagTimer = setInterval(async () => {
+    if (S.inCall !== call) return clearInterval(S.diagTimer);
+    const pc = call.peerConnection; if (!pc) return;
+    let bytes = 0, frames = 0, codec = "";
+    try {
+      const st = await pc.getStats(), codecs = {};
+      st.forEach(r => { if (r.type === "codec") codecs[r.id] = r.mimeType || ""; });
+      st.forEach(r => { if (r.type === "inbound-rtp" && r.kind === "video") { bytes = r.bytesReceived || 0; frames = r.framesDecoded || 0; codec = codecs[r.codecId] || ""; } });
+    } catch {}
+    if (S.inCall !== call) return;
+    if (frames > 0) { clearInterval(S.diagTimer); S.diagRetries = 0; return; }
+    const ice = pc.iceConnectionState, kb = Math.round(bytes / 1024), cname = codec.split("/")[1] || "";
+    const diag = `conexão: ${ice} · recebido: ${kb} KB${cname ? " · " + cname : ""}`;
+    $("stats").textContent = "Carregando o vídeo… " + diag; $("stats").classList.remove("hidden");
+    if (Date.now() - t0 < 8000) return;
+    clearInterval(S.diagTimer);
+    const who = S.presenter?.name || "quem transmite";
+    if (bytes > 0 && /h264/i.test(codec) && !S.noH264) {   // chega mas não abre: troca o formato
+      S.noH264 = true; store.set("cinesala-noh264", "1");
+      sysMsg("O vídeo chegou mas não abriu neste computador. Trocando o formato do vídeo…");
+      return rewatch();
+    }
+    if ((S.diagRetries || 0) < 1) { S.diagRetries = (S.diagRetries || 0) + 1; sysMsg("O vídeo não chegou. Tentando de novo…"); return rewatch(); }
+    $("clickToPlay").classList.add("hidden");
+    $("placeholder").classList.remove("hidden");
+    $("phTitle").textContent = "O vídeo não está chegando";
+    $("phText").textContent = bytes === 0
+      ? `A conexão de vídeo entre você e ${who} não abriu. Normalmente é a rede de um dos dois bloqueando. Tentem os dois dar Ctrl+F5, ou usar outra rede (por exemplo, o roteador do celular). (${diag})`
+      : `O vídeo chega mas este computador não consegue abrir. Atualize o Chrome e dê Ctrl+F5. (${diag})`;
+    sysMsg("Vídeo não chegou: " + diag);
+  }, 2000);
+}
+function rewatch() { setWatching(false); setTimeout(() => { if (S.noWatch) setWatching(true); }, 800); }
 function closeIn() {
   const c = S.inCall; S.inCall = null;
   if (c) try { c.close(); } catch {}
@@ -2113,6 +2157,7 @@ function onPresenter(prev) {
     S.hostConn?.open && S.hostConn.send({ t: "present", on: false });
   }
   if (!mine && S.stream) { stopLocal(); toast(p ? "Sua transmissão foi encerrada." : "O anfitrião encerrou a sua transmissão."); }
+  if (p?.id !== prev?.id) S.diagRetries = 0;
   if (p?.id !== prev?.id && S.noWatch) setWatching(true);
   if (p?.id !== prev?.id) {
     if (p) sysMsg(mine ? "Você está transmitindo para a sala." : `${p.name} começou a transmitir.`);
